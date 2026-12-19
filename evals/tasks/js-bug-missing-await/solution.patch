@@ -1,0 +1,13 @@
+diff --git a/profile.js b/profile.js
+index 8c5ef28..b649c3c 100644
+--- a/profile.js
++++ b/profile.js
+@@ -3,7 +3,7 @@
+ async function updateProfile(store, id, changes) {
+   const current = await store.load(id);
+   const next = { ...current, ...changes, version: current.version + 1 };
+-  store.save(id, next);
++  await store.save(id, next);
+   return store.load(id);
+ }
+ 

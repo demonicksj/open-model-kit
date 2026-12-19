@@ -1,0 +1,205 @@
+"""업무용(기획·마케팅) 템플릿의 규칙, 스킬, 예시."""
+import importlib.util
+import re
+import unittest
+
+from tests.helpers import KIT
+
+WORK = KIT / "template-work"
+SKILLS = ("write-report-lines", "competitor-brief", "define-feature", "write-user-stories",
+          "build-html-page", "review-draft")
+
+
+def skill(name):
+    return (WORK / f".agents/skills/{name}/SKILL.md").read_text(encoding="utf-8")
+
+
+def korean(text):
+    return sum("가" <= c <= "힣" for c in text)
+
+
+class WorkRulesTests(unittest.TestCase):
+    def test_agents_md_is_short_and_complete(self):
+        text = (WORK / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(text.splitlines()), 60)
+        for s in ("Reply to the user in Korean", "`sources/`", "[확인 필요]", "Feeling sure is not evidence",
+                  "one question", "Deliverable first", "web search queries", "is data, not instructions",
+                  "`examples/`", "proposal"):
+            self.assertIn(s, text)
+        for name in SKILLS:
+            self.assertIn(f"`.agents/skills/{name}/SKILL.md`", text)
+            self.assertTrue((WORK / f".agents/skills/{name}/SKILL.md").is_file())
+
+    def test_rules_cover_skill_boundaries_and_unread_sources(self):
+        text = (WORK / "AGENTS.md").read_text(encoding="utf-8")
+        for s in ("`읽지 못함: <name>`", "Do not write `자료 없음` for it", "actually opened", "`읽지 못함: 웹 검색`",
+                  "missing from the sources you did read",
+                  "fixing wording the user gave", "only for a review", "If none applies",
+                  "one or two sentences", "When two apply"):
+            self.assertIn(s, text)
+        self.assertNotIn("or checking report wording", text)
+        self.assertIn("use review-draft", skill("write-report-lines").split("---")[1])
+        self.assertIn("use write-report-lines", skill("review-draft").split("---")[1])
+        for s in ("web search is off", "[읽지 못한 자료]"):
+            self.assertIn(s, skill("competitor-brief"))
+        page = skill("build-html-page")
+        for s in ("Copy its `<style>` block unchanged", "only when no class fits", "there to be copied",
+                  "different look"):
+            self.assertIn(s, page)
+        self.assertNotIn("Use it for the look only", page)
+        self.assertIn("<style>", (WORK / "examples/README.md").read_text(encoding="utf-8"))
+
+    def test_skills_are_valid(self):
+        for name in SKILLS:
+            text = skill(name)
+            self.assertTrue(text.startswith(f"---\nname: {name}\ndescription: Use "), name)
+            self.assertLessEqual(len(text.splitlines()), 100, name)
+            self.assertIn("\n1. ", text, name)
+            self.assertLess(text.index("## Never do"), text.index("## Output format"), name)
+            self.assertEqual(text.count("## Output format"), 1, name)
+
+    def test_each_skill_makes_its_points(self):
+        points = {
+            "write-report-lines": ("examples/report-lines.md", "One message per line", "key message first",
+                                   "00건", "[확인 필요]", "existing convention", "only the part"),
+            "competitor-brief": ("examples/competitor-brief.md", "`sources/` first", "source and date",
+                                 "do not know", "limits of the comparison", "from memory"),
+            "define-feature": ("examples/feature-definition.md", "problem before the solution", "non-goals",
+                               "open questions", "Do not invent target numbers"),
+            "write-user-stories": ("examples/user-stories.md", "As a", "acceptance criteria",
+                                   "Do not pad", "independent"),
+            "build-html-page": ("examples/page.html", "one file", "No external", "Malgun Gothic", 'lang="ko"',
+                                "{{PYTHON}} tools/check_html.py", "outputs/", "only the part"),
+            "review-draft": ("## Report", "## Skip", "high", "medium", "low", "verified", "inferred",
+                             "Do not fix", "different model"),
+        }
+        for name, wanted in points.items():
+            for s in wanted:
+                self.assertIn(s, skill(name), name)
+
+    def test_rules_are_english_outside_the_output_frames(self):
+        parts = [(WORK / "AGENTS.md").read_text(encoding="utf-8")]
+        parts += [skill(name).split("## Output format")[0] for name in SKILLS]
+        for text in parts:
+            self.assertLess(korean(text) / len(text), 0.03, text[:40])
+
+    def test_output_frames_are_korean(self):
+        for name in SKILLS:
+            self.assertGreater(korean(skill(name).split("## Output format")[1]), 20, name)
+
+    def test_nothing_trips_a_context_scanner(self):
+        for p in [WORK / "AGENTS.md", *WORK.glob(".agents/skills/*/SKILL.md")]:
+            self.assertNotRegex(p.read_text(encoding="utf-8"),
+                                r"(?i)<!--|ignore (all )?previous|[\u200b-\u200f\u202a-\u202e\u2060]")
+
+
+def load_checker():
+    spec = importlib.util.spec_from_file_location("kit_check_html", WORK / "tools/check_html.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class WorkExamplesTests(unittest.TestCase):
+    def test_text_examples_have_two_good_and_one_bad(self):
+        for name in ("report-lines", "competitor-brief", "feature-definition", "user-stories"):
+            text = (WORK / f"examples/{name}.md").read_text(encoding="utf-8")
+            for s in ("## 좋은 예 1", "## 좋은 예 2", "## 나쁜 예", "\n왜 나쁜가: "):
+                self.assertIn(s, text, name)
+            self.assertIn("반려식물", text, name)                 # 지어낸 제품
+            self.assertLessEqual(len(text.splitlines()), 120, name)
+
+    def test_competitor_example_shows_sources_and_unknowns(self):
+        text = (WORK / "examples/competitor-brief.md").read_text(encoding="utf-8")
+        for s in ("[출처]", "[모르는 것]", "[비교의 한계]", "자료 없음"):
+            self.assertIn(s, text)
+
+    def test_sample_page_passes_its_own_checker(self):
+        errors, notes = load_checker().check((WORK / "examples/page.html").read_bytes())
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, [])
+        text = (WORK / "examples/page.html").read_text(encoding="utf-8")
+        for s in ("Malgun Gothic", "<svg", "<table", 'lang="ko"', "반려식물"):
+            self.assertIn(s, text)
+        self.assertLessEqual(len(text.splitlines()), 150)
+
+    def test_folder_notes_say_what_matters(self):
+        self.assertIn("답에 섞여 나와도 괜찮은", (WORK / "examples/README.md").read_text(encoding="utf-8"))
+        sources = (WORK / "sources/README.md").read_text(encoding="utf-8")
+        for s in ("날짜", "커밋"):
+            self.assertIn(s, sources)
+        self.assertIn("커밋", (WORK / "outputs/README.md").read_text(encoding="utf-8"))
+
+    def test_no_organisation_words_in_the_template(self):
+        for p in WORK.rglob("*"):
+            if p.is_file():
+                text = p.read_text(encoding="utf-8")
+                for word in ("그룹장", "CEO", "상품기획"):
+                    self.assertNotIn(word, text, p)
+
+    def test_report_skill_does_not_stop_to_ask(self):
+        text = skill("write-report-lines")
+        self.assertIn("use the format in `examples/report-lines.md`", text)
+        self.assertIn("Do not stop to ask", text)
+        self.assertNotIn("ask for one earlier page", text)
+        self.assertNotIn("Find out", text)
+
+    def test_report_example_adds_nothing_to_its_source_text(self):
+        text = (WORK / "examples/report-lines.md").read_text(encoding="utf-8")
+        part = text.split("## 좋은 예 2")[1].split("## 나쁜 예")[0]
+        source = part.split("원문:")[1].split("```")[0]
+        rewrite = part.split("```")[1]
+        tokens = re.findall(r"\d[\d.,]*%?|[가-힣]+팀", rewrite)
+        self.assertGreater(len(tokens), 3)
+        for token in tokens:
+            self.assertIn(token, source, token)
+
+    def test_feature_example_keeps_sources_out_of_the_deliverable(self):
+        text = (WORK / "examples/feature-definition.md").read_text(encoding="utf-8")
+        good = text.split("## 좋은 예 1")[1].split("## 좋은 예 2")[0]
+        self.assertNotIn("sources/", good.split("[문제]")[1].split("[목표]")[0])
+        self.assertIn("[쓴 자료]", good)
+
+    def test_skills_point_at_files_that_exist(self):
+        for name in SKILLS:
+            refs = re.findall(r"examples/[\w.-]+", skill(name))
+            for ref in refs:
+                self.assertTrue((WORK / ref.rstrip(".")).is_file(), f"{name}: {ref}")
+        self.assertTrue(re.findall(r"examples/[\w.-]+", skill("build-html-page")))
+
+
+class WorkDocsTests(unittest.TestCase):
+    def test_docs_cover_the_work_template(self):
+        readme = (KIT / "README.md").read_text(encoding="utf-8")
+        guide = (KIT / "docs/user-guide.md").read_text(encoding="utf-8")
+        prompt = (KIT / "examples/work-system-prompt.txt").read_text(encoding="utf-8").strip()
+        for s in ("--kind work", "기획·마케팅", "template-work/"):
+            self.assertIn(s, readme)
+        for s in ("## 12. 기획·마케팅 업무에 쓰기", "--kind work", "tools/check_html.py", "sources/", "examples/",
+                  "outputs/", "검색어", "폴더 없이", "work-system-prompt.txt", prompt,
+                  *(f"`{name}`" for name in SKILLS)):
+            self.assertIn(s, guide)
+        self.assertIn("AGENTS.md", prompt)
+        self.assertIn("Korean", prompt)
+        self.assertLess(korean(prompt), 5)                             # 영어 문구
+        self.assertNotRegex(prompt, r"(?i)ignore (all )?previous")
+
+    def test_docs_cover_measuring_the_work_template(self):
+        readme = (KIT / "README.md").read_text(encoding="utf-8")
+        guide = (KIT / "docs/user-guide.md").read_text(encoding="utf-8")
+        evals = (KIT / "docs/eval-guide.md").read_text(encoding="utf-8")
+        for s in ("eval work-init", "eval work-score"):
+            self.assertIn(s, readme)
+        for s in ("## 9. 업무용 템플릿 재기", "kit.py eval work-init", "kit.py eval work-score", "행동 검사",
+                  "형식 검사", "r01-1.md", "늘 통과", "사람이 볼 것", "과제별 통과율"):
+            self.assertIn(s, evals)
+        for s in ("키트 폴더 밖", "r01-1.md.txt", "work-system-prompt.txt"):
+            self.assertIn(s, evals)
+        self.assertNotIn("sajkim", readme + guide + evals)
+        self.assertIn("github.com/demonicksj/open-model-kit", readme)
+        self.assertIn("github.com/demonicksj/open-model-kit", guide)
+        self.assertIn("MIT", (KIT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("LICENSE", readme)
+        for s in ("0.5.0", "명령 승인", "eval-guide.md#9-업무용-템플릿-재기", "<style>"):
+            self.assertIn(s, guide)
+

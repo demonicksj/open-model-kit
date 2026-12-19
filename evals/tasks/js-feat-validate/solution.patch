@@ -1,0 +1,12 @@
+diff --git a/validate.js b/validate.js
+index a65f23a..7824817 100644
+--- a/validate.js
++++ b/validate.js
+@@ -2,6 +2,7 @@
+ const rules = {
+   required: (field, value) => (value === undefined || value === "" ? `${field}: 값이 필요합니다` : null),
+   minLength: (field, value, n) => (String(value).length < n ? `${field}: ${n}자 이상이어야 합니다` : null),
++  maxLength: (field, value, n) => (String(value).length > n ? `${field}: ${n}자 이하여야 합니다` : null),
+ };
+ 
+ // schema 예: { name: { required: true, minLength: 2 } }

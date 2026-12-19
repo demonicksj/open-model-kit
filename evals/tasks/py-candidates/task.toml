@@ -1,0 +1,8 @@
+type = "후보가 여럿"
+language = "python"
+prompt = """
+상품 검색에서 `usb 케이블`로 찾으면 `USB 케이블`이 나오지 않습니다. 대소문자를 가리지 않고 찾게 고쳐 주세요.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["search/*"]

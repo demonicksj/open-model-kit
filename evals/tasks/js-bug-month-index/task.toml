@@ -1,0 +1,8 @@
+type = "버그 수정"
+language = "javascript"
+prompt = """
+날짜를 글자로 바꾸면 달이 하나씩 밀려서 나옵니다. 3월 5일이 `2026-02-05`로 나와요. 고쳐 주세요.
+"""
+visible = ["node --test tests/dates.test.js"]
+hidden = ["node --test hidden_tests/dates.hidden.test.js"]
+allowed = ["dates.js"]

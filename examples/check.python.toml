@@ -1,0 +1,5 @@
+# Python 프로젝트용 예시 (ruff와 pytest를 설치한 경우)
+quick = ["{python} -m ruff check ."]
+full = ["{python} -m ruff check .", "{python} -m pytest -q"]
+timeout_seconds = 240
+protected = ["harness/"]

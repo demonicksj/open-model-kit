@@ -1,0 +1,19 @@
+diff --git a/shop/rules/quantity.py b/shop/rules/quantity.py
+index e2841f4..c423c68 100644
+--- a/shop/rules/quantity.py
++++ b/shop/rules/quantity.py
+@@ -1,10 +1,10 @@
++from shop import settings
+ from shop.errors import OrderRejected
+ 
+-LIMIT = 50
+-
+ 
+ def check(order):
++    limit = settings.get("max_quantity")
+     if order.quantity < 1:
+         raise OrderRejected("수량은 1 이상이어야 합니다")
+-    if order.quantity > LIMIT:
+-        raise OrderRejected(f"한 번에 {LIMIT}개까지 주문할 수 있습니다")
++    if order.quantity > limit:
++        raise OrderRejected(f"한 번에 {limit}개까지 주문할 수 있습니다")

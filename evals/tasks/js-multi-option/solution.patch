@@ -1,0 +1,43 @@
+diff --git a/args.js b/args.js
+index 92db294..1683535 100644
+--- a/args.js
++++ b/args.js
+@@ -1,8 +1,9 @@
+ // 명령줄 인자를 옵션으로 바꾼다.
+ function parseArgs(argv) {
+-  const options = { header: true };
++  const options = { header: true, separator: "," };
+   for (const arg of argv) {
+     if (arg === "--no-header") options.header = false;
++    else if (arg.startsWith("--separator=")) options.separator = arg.slice("--separator=".length);
+     else throw new Error(`모르는 옵션: ${arg}`);
+   }
+   return options;
+diff --git a/row.js b/row.js
+index 3874cdc..279d311 100644
+--- a/row.js
++++ b/row.js
+@@ -1,6 +1,6 @@
+ // 한 줄의 칸들을 글자로 잇는다.
+-function formatRow(cells) {
+-  return cells.map(String).join(",");
++function formatRow(cells, separator = ",") {
++  return cells.map(String).join(separator);
+ }
+ 
+ module.exports = { formatRow };
+diff --git a/table.js b/table.js
+index 0a16e00..e15105e 100644
+--- a/table.js
++++ b/table.js
+@@ -3,8 +3,8 @@ const { formatRow } = require("./row.js");
+ // table은 { columns: [...], rows: [[...], ...] } 모양이다.
+ function renderTable(table, options) {
+   const lines = [];
+-  if (options.header) lines.push(formatRow(table.columns));
+-  for (const row of table.rows) lines.push(formatRow(row));
++  if (options.header) lines.push(formatRow(table.columns, options.separator));
++  for (const row of table.rows) lines.push(formatRow(row, options.separator));
+   return lines.join("\n");
+ }
+ 

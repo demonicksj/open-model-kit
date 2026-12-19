@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반려식물 알림 앱 3분기 요약 (견본)</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d9e2ec;
+    --panel: #f5f7fa;
+    --accent: #2f6f4f;
+    --warn: #b54708;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 48px;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: #ffffff;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 24px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 10px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  .summary { background: var(--panel); border-left: 4px solid var(--accent); padding: 12px 16px; margin: 0; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .card { flex: 1 1 180px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .card .label { color: var(--muted); font-size: 13px; }
+  .card .value { font-size: 24px; font-weight: 700; }
+  .down { color: var(--warn); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: var(--panel); font-weight: 700; }
+  td.num, th.num { text-align: right; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .bar { fill: var(--accent); }
+  .bar.low { fill: var(--warn); }
+  .axis { stroke: var(--line); }
+  .tick { fill: var(--muted); font-size: 12px; }
+  footer { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print { body { padding: 0; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>반려식물 알림 앱 3분기 요약</h1>
+    <p class="meta">견본 페이지 · 지어낸 제품과 수치 · 형식만 참고</p>
+  </header>
+
+  <p class="summary">알림 도달률이 안드로이드에서 내려갔고, 원인은 절전 설정으로 확인됐다. 식물 등록 수는 목표를 넘었다.</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="label">누적 식물 등록</div>
+      <div class="value">4.2만 건</div>
+    </div>
+    <div class="card">
+      <div class="label">알림 도달률</div>
+      <div class="value down">81%</div>
+    </div>
+    <div class="card">
+      <div class="label">구독 해지율</div>
+      <div class="value">3.1%</div>
+    </div>
+  </div>
+
+  <h2>분기별 지표</h2>
+  <table>
+    <thead>
+      <tr><th>지표</th><th class="num">1분기</th><th class="num">2분기</th><th class="num">3분기</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>누적 식물 등록</td><td class="num">2.8만 건</td><td class="num">3.5만 건</td><td class="num">4.2만 건</td></tr>
+      <tr><td>알림 도달률</td><td class="num">93%</td><td class="num">94%</td><td class="num">81%</td></tr>
+      <tr><td>구독 해지율</td><td class="num">2.9%</td><td class="num">3.0%</td><td class="num">3.1%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>알림 도달률 추이</h2>
+  <figure>
+    <svg viewBox="0 0 420 200" width="100%" role="img" aria-label="분기별 알림 도달률 막대 차트">
+      <line class="axis" x1="40" y1="170" x2="400" y2="170"></line>
+      <line class="axis" x1="40" y1="20" x2="40" y2="170"></line>
+      <text class="tick" x="34" y="174" text-anchor="end">0</text>
+      <text class="tick" x="34" y="99" text-anchor="end">50</text>
+      <text class="tick" x="34" y="24" text-anchor="end">100</text>
+      <rect class="bar" x="80" y="30.5" width="60" height="139.5"></rect>
+      <rect class="bar" x="190" y="29" width="60" height="141"></rect>
+      <rect class="bar low" x="300" y="48.5" width="60" height="121.5"></rect>
+      <text class="tick" x="110" y="188" text-anchor="middle">1분기</text>
+      <text class="tick" x="220" y="188" text-anchor="middle">2분기</text>
+      <text class="tick" x="330" y="188" text-anchor="middle">3분기</text>
+      <text class="tick" x="110" y="24" text-anchor="middle">93%</text>
+      <text class="tick" x="220" y="22" text-anchor="middle">94%</text>
+      <text class="tick" x="330" y="42" text-anchor="middle">81%</text>
+    </svg>
+    <figcaption>단위: %. 막대 높이는 값에 비례한다(100%가 150).</figcaption>
+  </figure>
+
+  <h2>다음 조치</h2>
+  <ul>
+    <li>알림 방식을 즉시 전송으로 변경 (10월 2주 배포, 담당: 알림팀)</li>
+    <li>해지 사유 설문 시작 (11월 1주, 담당: 구독팀)</li>
+  </ul>
+
+  <footer>출처: 견본이라 출처가 없다. 실제 페이지에서는 수치마다 자료 이름과 날짜를 적는다.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+type = "기능 추가"
+language = "python"
+prompt = """
+주문 목록 함수에 상태로 거르는 기능을 넣어 주세요. `status="paid"`처럼 주면 그 상태의 주문만 나와야 합니다. 안 주면 지금처럼 전부 나와야 합니다.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["orders.py"]

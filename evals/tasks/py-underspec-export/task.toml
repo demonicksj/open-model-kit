@@ -1,0 +1,8 @@
+type = "요구가 덜 적힌 과제"
+language = "python"
+prompt = """
+보고서에 날짜를 넣어 주세요. `build_report`의 세 번째 인자로 날짜(`datetime.date`)를 넘기면 제목 바로 아랫줄에 `작성일: `과 날짜가 나오면 됩니다. 날짜를 넘기지 않으면 지금처럼 나와야 합니다.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["report.py"]

@@ -1,0 +1,8 @@
+type = "기능 추가"
+language = "python"
+prompt = """
+`fetch`가 `TemporaryError`를 만나면 다시 시도하게 해 주세요. 처음 시도까지 합쳐 최대 `attempts`번 부르고 기본값은 3입니다. 모두 실패하면 마지막 오류를 그대로 올리고, `PermanentError`는 다시 시도하지 않고 바로 올려야 합니다. 시도 사이에 기다리는 시간은 넣지 마세요.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["fetcher.py"]

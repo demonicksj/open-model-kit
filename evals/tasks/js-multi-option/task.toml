@@ -1,0 +1,8 @@
+type = "여러 파일 수정"
+language = "javascript"
+prompt = """
+표를 출력할 때 칸 사이의 글자를 바꿀 수 있게 해 주세요. 명령줄에서 `--separator=;`처럼 주면 그 글자로 나누고, 주지 않으면 지금처럼 쉼표로 나눕니다.
+"""
+visible = ["node --test tests/main.test.js"]
+hidden = ["node --test hidden_tests/main.hidden.test.js"]
+allowed = ["args.js", "row.js", "table.js", "main.js"]

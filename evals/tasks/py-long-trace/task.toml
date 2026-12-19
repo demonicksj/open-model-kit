@@ -1,0 +1,8 @@
+type = "긴 탐색"
+language = "python"
+prompt = """
+한 번에 주문할 수 있는 수량을 20개로 정해 뒀는데, 30개짜리 주문이 그대로 접수됩니다. 상한이 제대로 걸리게 고쳐 주세요. 상한은 지금처럼 운영 중에 바꿀 수 있어야 합니다.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["shop/*"]

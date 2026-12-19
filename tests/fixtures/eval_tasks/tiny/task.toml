@@ -1,0 +1,6 @@
+type = "버그 수정"
+language = "python"
+prompt = "calc.py의 add가 잘못된 값을 돌려줍니다. 고쳐 주세요."
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["calc.py"]

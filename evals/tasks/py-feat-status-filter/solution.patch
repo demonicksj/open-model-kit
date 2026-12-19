@@ -1,0 +1,13 @@
+diff --git a/orders.py b/orders.py
+index 229a718..bb7edec 100644
+--- a/orders.py
++++ b/orders.py
+@@ -1,4 +1,5 @@
+-def list_orders(orders, customer=None):
+-    """주문을 날짜순으로 돌려준다. customer를 주면 그 고객의 주문만 돌려준다."""
+-    result = [o for o in orders if customer is None or o["customer"] == customer]
++def list_orders(orders, customer=None, status=None):
++    """주문을 날짜순으로 돌려준다. customer나 status를 주면 맞는 주문만 돌려준다."""
++    result = [o for o in orders
++              if (customer is None or o["customer"] == customer) and (status is None or o["status"] == status)]
+     return sorted(result, key=lambda o: o["date"])

@@ -1,0 +1,65 @@
+diff --git a/export.py b/export.py
+index 5c44a6c..7a46645 100644
+--- a/export.py
++++ b/export.py
+@@ -1,5 +1,5 @@
+ def to_csv(customers):
+     """첫 줄은 칸 이름이고, 다음 줄부터 고객 한 명에 한 줄이다."""
+-    lines = ["name,tel"]
+-    lines += [f"{c['name']},{c['tel']}" for c in customers]
++    lines = ["name,phone"]
++    lines += [f"{c['name']},{c['phone']}" for c in customers]
+     return "\n".join(lines) + "\n"
+diff --git a/models.py b/models.py
+index 72a4225..b7b56fd 100644
+--- a/models.py
++++ b/models.py
+@@ -1,3 +1,3 @@
+-def make_customer(name, tel):
+-    """고객 한 명. tel은 전화번호다."""
+-    return {"name": name.strip(), "tel": tel.strip()}
++def make_customer(name, phone):
++    """고객 한 명. phone은 전화번호다."""
++    return {"name": name.strip(), "phone": phone.strip()}
+diff --git a/search.py b/search.py
+index 34905c7..9e5f156 100644
+--- a/search.py
++++ b/search.py
+@@ -1,3 +1,3 @@
+ def find(customers, text):
+     """이름이나 전화번호에 text가 들어 있는 고객을 돌려준다."""
+-    return [c for c in customers if text in c["name"] or text in c["tel"]]
++    return [c for c in customers if text in c["name"] or text in c["phone"]]
+diff --git a/store.py b/store.py
+index cbf7481..d171c0a 100644
+--- a/store.py
++++ b/store.py
+@@ -5,9 +5,9 @@ from models import make_customer
+ 
+ def save(customers, path):
+     with open(path, "w", encoding="utf-8") as f:
+-        json.dump([{"name": c["name"], "tel": c["tel"]} for c in customers], f, ensure_ascii=False)
++        json.dump([{"name": c["name"], "phone": c["phone"]} for c in customers], f, ensure_ascii=False)
+ 
+ 
+ def load(path):
+     with open(path, encoding="utf-8") as f:
+-        return [make_customer(item["name"], item["tel"]) for item in json.load(f)]
++        return [make_customer(item["name"], item["phone"]) for item in json.load(f)]
+diff --git a/tests/test_customers.py b/tests/test_customers.py
+index 8de471f..76e5e35 100644
+--- a/tests/test_customers.py
++++ b/tests/test_customers.py
+@@ -10,10 +10,10 @@ class CustomerTests(unittest.TestCase):
+         self.customers = [make_customer("김하나", "010-1111-2222"), make_customer("이두리", "010-3333-4444")]
+ 
+     def test_customer_fields(self):
+-        self.assertEqual(self.customers[0]["tel"], "010-1111-2222")
++        self.assertEqual(self.customers[0]["phone"], "010-1111-2222")
+ 
+     def test_export_starts_with_the_column_names(self):
+-        self.assertEqual(to_csv(self.customers).splitlines()[0], "name,tel")
++        self.assertEqual(to_csv(self.customers).splitlines()[0], "name,phone")
+ 
+     def test_find_by_number(self):
+         self.assertEqual([c["name"] for c in find(self.customers, "3333")], ["이두리"])

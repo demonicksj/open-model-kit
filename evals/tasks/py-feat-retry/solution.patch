@@ -1,0 +1,19 @@
+diff --git a/fetcher.py b/fetcher.py
+index 320704a..e9d7506 100644
+--- a/fetcher.py
++++ b/fetcher.py
+@@ -6,6 +6,11 @@ class PermanentError(Exception):
+     """다시 해도 소용없는 오류."""
+ 
+ 
+-def fetch(source):
+-    """source()를 불러 결과를 돌려준다."""
+-    return source()
++def fetch(source, attempts=3):
++    """source()를 불러 결과를 돌려준다. TemporaryError면 모두 합쳐 attempts번까지 다시 부른다."""
++    for n in range(attempts):
++        try:
++            return source()
++        except TemporaryError:
++            if n == attempts - 1:
++                raise

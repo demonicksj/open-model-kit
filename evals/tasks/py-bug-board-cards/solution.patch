@@ -1,0 +1,19 @@
+diff --git a/boards.py b/boards.py
+index ef3bfcf..729f752 100644
+--- a/boards.py
++++ b/boards.py
+@@ -1,4 +1,5 @@
+ """할 일 보드."""
++import copy
+ 
+ TEMPLATE = {
+     "name": "",
+@@ -9,7 +10,7 @@ TEMPLATE = {
+ 
+ def new_board(name):
+     """빈 보드를 만든다. 열과 기본 라벨은 TEMPLATE을 따른다."""
+-    board = dict(TEMPLATE)
++    board = copy.deepcopy(TEMPLATE)
+     board["name"] = name
+     return board
+ 

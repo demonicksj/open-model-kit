@@ -1,0 +1,12 @@
+diff --git a/paging.py b/paging.py
+index e461021..ab91f6f 100644
+--- a/paging.py
++++ b/paging.py
+@@ -1,6 +1,6 @@
+ def page_count(total, size):
+     """항목 total개를 size개씩 나눌 때의 쪽 수."""
+-    return total // size
++    return (total + size - 1) // size
+ 
+ 
+ def paginate(items, size):

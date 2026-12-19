@@ -1,0 +1,8 @@
+type = "여러 파일 수정"
+language = "python"
+prompt = """
+고객 정보의 `tel` 필드 이름을 `phone`으로 바꿔 주세요. 저장, 읽기, 내보내기, 검색이 모두 새 이름으로 동작해야 합니다. 이미 저장해 둔 파일은 신경 쓰지 않아도 됩니다. 테스트도 새 이름에 맞게 고쳐 주세요.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["models.py", "store.py", "export.py", "search.py", "tests/test_customers.py"]

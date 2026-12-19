@@ -1,0 +1,8 @@
+type = "버그 수정"
+language = "python"
+prompt = """
+보드에 카드를 넣으면 그 뒤에 만든 새 보드에도 같은 카드가 들어 있습니다. 새 보드는 늘 빈 채로, 기본 라벨만 가지고 시작해야 합니다. 고쳐 주세요.
+"""
+visible = ["{python} -m unittest discover -s tests"]
+hidden = ["{python} -m unittest discover -s hidden_tests"]
+allowed = ["boards.py"]

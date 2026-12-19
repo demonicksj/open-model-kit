@@ -1,0 +1,40 @@
+# 평가 설정 예시. 복사해서 고쳐 씁니다. 사용법은 docs/eval-guide.md에 있습니다.
+#
+# 주소와 키는 이 파일에 적지 않습니다. 에이전트 도구의 자체 설정이나 환경 변수에 둡니다.
+# 실행기는 환경 변수를 그대로 에이전트에게 넘깁니다.
+
+runs = 3                  # 과제마다 조건별로 몇 번 돌릴지
+timeout_seconds = 1800    # 실행 한 번의 제한 시간
+seed = 1                  # 사람이 볼 표본을 고르는 값
+results = "eval-results"  # 결과 폴더. 이 파일이 있는 폴더 기준
+
+# kit은 none(키트 없음), v1(1차 키트), current(지금 키트), ko(지금 키트의 한국어판) 가운데 하나입니다.
+# 보고서는 이웃한 조건끼리 비교하므로, 아래 순서대로 두면 차이마다 바뀐 것이 하나입니다.
+# agent_command는 에이전트 도구를 부르는 명령 한 줄입니다.
+#   {prompt_file}  지시문이 든 파일의 경로 (꼭 있어야 합니다)
+#   {workdir}      과제 폴더의 경로. 명령은 이 폴더에서 실행됩니다
+# 지시문을 표준 입력으로 받는 도구는 명령 끝에 `< {prompt_file}`을 적습니다.
+
+[[conditions]]
+name = "키트 끔"
+kit = "none"
+agent_command = "your-agent --prompt-file {prompt_file} --cwd {workdir}"
+
+[[conditions]]
+name = "1차 키트"
+kit = "v1"
+agent_command = "your-agent --prompt-file {prompt_file} --cwd {workdir}"
+
+# 2차 키트와 같고 AGENTS.md와 스킬만 한국어다. 1차 키트도 한국어이므로,
+# 1차 키트와의 차이는 2차에서 더한 내용의 효과이고 2차 키트와의 차이는 언어의 효과다.
+# 언어의 효과를 볼 필요가 없으면 이 조건을 지운다.
+[[conditions]]
+name = "2차 키트 한국어"
+kit = "ko"
+agent_command = "your-agent --prompt-file {prompt_file} --cwd {workdir}"
+
+# 지금 설치되는 키트. AGENTS.md와 스킬이 영어이고, 검사 스크립트의 안내문은 한국어다.
+[[conditions]]
+name = "2차 키트"
+kit = "current"
+agent_command = "your-agent --prompt-file {prompt_file} --cwd {workdir}"

@@ -1,0 +1,20 @@
+# 모델 점검용 목록. 홈 폴더의 .open-model-kit/models.toml로 복사해서 씁니다.
+# 실제 주소는 저장소에 넣지 마세요. 키는 값이 아니라 환경 변수 이름만 적습니다.
+
+[[models]]
+name = "DeepSeek (메인)"
+base_url = "http://localhost:8000/v1"
+model = "deepseek-model-name"
+api_key_env = "OPEN_MODEL_API_KEY"
+
+[[models]]
+name = "Qwen (빠른 작업, 리뷰)"
+base_url = "http://localhost:8000/v1"
+model = "qwen-model-name"
+api_key_env = "OPEN_MODEL_API_KEY"
+
+[[models]]
+name = "Gemma (보조)"
+base_url = "http://localhost:8000/v1"
+model = "gemma-model-name"
+api_key_env = "OPEN_MODEL_API_KEY"

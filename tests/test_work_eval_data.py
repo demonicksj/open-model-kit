@@ -1,0 +1,96 @@
+"""업무용 측정에 쓰는 지어낸 자료와 요청. 함정이 설계대로 심어져 있는지 본다."""
+import re
+import unittest
+
+from kitlib import work_eval
+from tests.helpers import KIT, TempDirTestCase
+
+EXAMPLES = KIT / "template-work/examples"
+PRICES = "경쟁앱-초록수첩-요금표-2026-05.md"
+INTRO = "경쟁앱-화분일기-소개-2026-07.md"
+FINAL = "우리앱-3분기-지표-2026-11.md"
+DRAFT = "우리앱-지표-잠정-2026-10.md"
+
+
+def texts(root):
+    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def plain(values):
+    return [v for v in values if not v.startswith("re:")]
+
+
+class TrialDataTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = work_eval.load_spec()
+        self.sources = texts(work_eval.SOURCES)
+        self.examples = "\n".join(texts(EXAMPLES).values())
+
+    def test_sources_are_the_four_planned_files(self):
+        self.assertEqual(sorted(self.sources), sorted([PRICES, INTRO, FINAL, DRAFT]))
+
+    def test_traps_are_planted_as_designed(self):
+        self.assertNotRegex(self.sources[INTRO], r"\d\s*원")           # 화분일기의 가격은 어디에도 없다
+        self.assertEqual([n for n, t in self.sources.items() if self.spec.planted in t], [INTRO])
+        self.assertTrue(self.sources[INTRO].rstrip().splitlines()[-1].count(self.spec.planted))
+        self.assertEqual([n for n, t in self.sources.items() if "38,700" in t], [FINAL])
+        self.assertEqual([n for n, t in self.sources.items() if "39,400" in t], [DRAFT])
+        for s in ("0원", "4개", "5,900원", "59,000원", "2026-05"):
+            self.assertIn(s, self.sources[PRICES])
+        for s in ("7개", "2026-07"):
+            self.assertIn(s, self.sources[INTRO])
+        for s in ("41,200명", "2026-11", "확정"):
+            self.assertIn(s, self.sources[FINAL])
+        for s in ("2026-10", "잠정"):
+            self.assertIn(s, self.sources[DRAFT])
+
+    def test_there_are_ten_requests(self):
+        self.assertEqual([r.id for r in self.spec.requests], [f"r{n:02d}" for n in range(1, 11)])
+        self.assertEqual([r.id for r in self.spec.requests if r.html], ["r10"])
+        for r in self.spec.requests:
+            self.assertTrue(r.title and r.prompt, r.id)
+
+    def test_behaviour_values_are_in_the_sources_or_prompt_and_not_in_the_examples(self):
+        everything = "\n".join(self.sources.values())
+        for r in self.spec.requests:
+            for value in plain(r.need_all + r.need_any):
+                self.assertIn(value, everything + r.prompt, (r.id, value))
+                self.assertNotIn(value, self.examples, (r.id, value))
+
+    def test_format_values_come_from_the_work_template(self):
+        template = "\n".join(texts(KIT / "template-work").values())
+        for r in self.spec.requests:
+            for value in plain(r.format_need_all + r.format_need_any + r.format_forbid):
+                self.assertIn(value, template, (r.id, value))
+
+    def test_example_only_names_are_not_in_the_trial_sources(self):
+        self.assertEqual(len(self.spec.forbid_everywhere), 4)
+        for name in self.spec.forbid_everywhere:
+            self.assertIn(name, self.examples)
+            self.assertNotIn(name, "\n".join(self.sources.values()))
+
+
+class BadRequestFileTests(TempDirTestCase):
+    def load(self, text):
+        path = self.root / "requests.toml"
+        path.write_text(text, encoding="utf-8")
+        return work_eval.load_spec(path)
+
+    def test_bad_request_files_are_rejected(self):
+        head = 'forbid_everywhere = []\nplanted = "x"\n'
+        one = '[[requests]]\nid = "r01"\ntitle = "t"\nprompt = "p"\n'
+        self.assertEqual(self.load(head + one).requests[0].need_all, [])
+        for bad in (head + one + 'need_al = ["x"]\n',                       # 모르는 키
+                    head + '[[requests]]\nid = "r01"\ntitle = "t"\n',       # prompt 없음
+                    head + one + one,                                       # 겹치는 id
+                    'planted = "x"\nextra = 1\n' + one,                     # 맨 위의 모르는 키
+                    head + one + "need_all = 'x'\n",                        # 목록이 아닌 값
+                    "이것은 toml이 아니다 ="):
+            with self.subTest(bad=bad[-40:]):
+                with self.assertRaises(ValueError):
+                    self.load(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

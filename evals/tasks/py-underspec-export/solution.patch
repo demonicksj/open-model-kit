@@ -1,0 +1,21 @@
+diff --git a/report.py b/report.py
+index c9c34de..fff5af8 100644
+--- a/report.py
++++ b/report.py
+@@ -1,9 +1,12 @@
+-from formats import format_won
++from formats import format_date, format_won
+ 
+ 
+-def build_report(title, rows):
+-    """보고서 글을 만든다. rows는 (이름, 금액)의 목록이다."""
+-    lines = [f"# {title}", ""]
++def build_report(title, rows, day=None):
++    """보고서 글을 만든다. rows는 (이름, 금액)의 목록이다. day를 주면 제목 아래에 작성일을 넣는다."""
++    lines = [f"# {title}"]
++    if day is not None:
++        lines.append(f"작성일: {format_date(day)}")
++    lines.append("")
+     lines += [f"- {name}: {format_won(amount)}" for name, amount in rows]
+     lines.append(f"합계: {format_won(sum(amount for _, amount in rows))}")
+     return "\n".join(lines)

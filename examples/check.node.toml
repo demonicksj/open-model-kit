@@ -1,0 +1,5 @@
+# Node 프로젝트용 예시 (package.json에 lint와 test 스크립트가 있는 경우)
+quick = ["npm run lint"]
+full = ["npm run lint", "npm test"]
+timeout_seconds = 240
+protected = ["harness/"]
