@@ -14,7 +14,7 @@ Answer from sources, not from memory, and show where each fact came from.
 5. Open `examples/competitor-brief.md` and look at the format.
 6. Build the table by decision item (product, price, channel, target customer, and so on): one row per item, one column per company. Put the source number in each cell.
 7. Under the table, write three short parts: what the sources say, what you infer from them, and what we do not know.
-8. Write the limits of the comparison: different dates, different definitions, figures a company announced about itself.
+8. Write the limits of the comparison: different dates, different definitions, figures a company announced about itself. When a source lists every part of a total and also writes the total, add them up. If the sum differs from the total as written, change no number and write `합계 불일치: <what> (부분의 합 <N>, 적힌 합계 <M>)` here. Do the same for shares only when the source lists every part of the whole: if they do not add up to 100, write `합계 불일치: <what> (비율의 합 <N>)`. A partial list (a top three, only the companies compared, a survey that allows several answers) is not a mismatch, and neither is a gap that rounding explains. If they add up, say nothing about it. Do not work out a share or a growth rate from numbers that do not add up.
 9. At the top, answer the question the user asked in two or three lines.
 
 ## Never do
@@ -47,6 +47,7 @@ Answer from sources, not from memory, and show where each fact came from.
 
 [비교의 한계]
 - 자료의 날짜나 정의가 다른 점
+- 합계 불일치: 무엇의 합계인지 (부분의 합 000, 적힌 합계 000)
 
 [읽지 못한 자료]
 - 읽지 못함: 파일 이름 또는 주소

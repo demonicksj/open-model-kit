@@ -13,7 +13,7 @@ Write down the problem, who has it, and what must be true when it is solved.
 4. Write the goals and the non-goals. A non-goal is something a reader might expect that this feature will not do.
 5. List the requirements as statements that can be checked. Give each a priority: must, should, or later.
 6. Say how success will be seen: which behavior or number would show that the problem is solved. Name the measure; leave the target value to the user unless they gave one.
-7. List the open questions: decisions that only the user or another team can make.
+7. List the open questions, numbered from 1: decisions that only the user or another team can make.
 8. Keep it to one page. Leave out a section that has nothing to say.
 
 ## Never do
@@ -46,7 +46,7 @@ Write down the problem, who has it, and what must be true when it is solved.
 - 무엇을 보면 해결됐다고 할 수 있는지. 목표 값은 [확인 필요]
 
 [열린 질문]
-- 결정이 필요한 것과 결정할 사람
+1. 결정이 필요한 것과 결정할 사람
 ```
 
 제안한 부분은 "제안"이라고 표시한다.

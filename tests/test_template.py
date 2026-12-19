@@ -80,6 +80,12 @@ class TemplateTests(unittest.TestCase):
             text = p.read_text(encoding="utf-8")
             self.assertNotRegex(text, r"(?i)<!--|ignore (all )?previous|[\u200b-\u200f\u202a-\u202e\u2060]")
 
+    def test_review_findings_are_numbered(self):
+        review = skill(TEMPLATE, "review-change")
+        for s in ("1. file:line — [severity] [type] problem — failing example — verified|inferred",
+                  "1. orders/views.py:52", "2. orders/export.py:18", "3. orders/views.py:60", "numbered from 1"):
+            self.assertIn(s, review)
+
     def test_notes_folder_ignores_its_contents(self):
         self.assertEqual((TEMPLATE / ".agents/notes/.gitignore").read_text(encoding="utf-8").split(),
                          ["*", "!.gitignore"])
@@ -144,6 +150,12 @@ class KoreanKitTests(unittest.TestCase):
             for s in wanted:
                 self.assertIn(s, skill(KO, name), name)
         self.assertNotIn("확신", skill(KO, "review-change"))
+
+    def test_review_findings_are_numbered(self):
+        review = skill(KO, "review-change")
+        for s in ("1. 파일:줄 — [심각도] [유형] 문제 — 실패하는 예 — 확인함|추정",
+                  "1. orders/views.py:52", "2. orders/export.py:18", "3. orders/views.py:60", "1번부터 번호"):
+            self.assertIn(s, review)
 
     def test_skills_are_valid(self):
         for name in SKILLS:

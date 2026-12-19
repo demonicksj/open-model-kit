@@ -10,12 +10,14 @@ Look only at the request, the sources, and the draft, and find what a reader wou
 1. Read the request and the draft. If possible, do the review with a different model than the one that wrote the draft, or in a new conversation. Do not pass along the writer's explanations.
 2. Match each thing the request asked for against the draft, one by one.
 3. For every number, date, name, and quote, find its source in `sources/`, in what the user gave, or in the draft's source list. Open the source and compare.
-4. Look for claims that are stronger than their grounds: a cause stated as certain, "all" or "always", a comparison between figures with different dates or definitions.
-5. Look for content nobody asked for, and for requested items that are missing.
-6. Write the findings in the format below, most severe first. Drop a finding that has no place in the draft to point at. If there are no problems, say so.
+4. When the draft lists every part of a total and also writes the total, add them up. If the sum differs from the total in the draft, report it with both numbers. Do the same for shares only when every part of the whole is listed: if they do not add up to 100, report `비율의 합 <N>`. A partial list (a top three, only the companies compared, a survey that allows several answers) is not a mismatch, and neither is a gap that rounding explains.
+5. Look for claims that are stronger than their grounds: a cause stated as certain, "all" or "always", a comparison between figures with different dates or definitions.
+6. Look for content nobody asked for, and for requested items that are missing.
+7. Write the findings in the format below, most severe first, numbered from 1. Drop a finding that has no place in the draft to point at. If there are no problems, say so.
 
 ## Report
 - A number, date, name, or quote with no source, or one that differs from its source
+- Numbers that do not add up to their total
 - A claim stronger than its grounds
 - Content that differs from the request, and requested items that are missing
 - Internal information that should not leave the team, if the draft is going outside
@@ -44,15 +46,17 @@ Write `verified` if you opened the source and compared, `inferred` if you did no
 ## Output format
 
 ```
-위치 — [심각도] [유형] 문제 — 근거 — 확인함|추정
+1. 위치 — [심각도] [유형] 문제 — 근거 — 확인함|추정
 ```
 
+- 지적마다 1부터 번호를 붙인다. 사용자가 번호로 답할 수 있다.
 - 위치는 절 이름이나 문장의 앞부분이다.
-- 심각도는 높음, 중간, 낮음. 유형은 `출처 없음`, `출처와 다름`, `지나친 단정`, `요청과 다름`, `빠짐` 가운데 하나다.
+- 심각도는 높음, 중간, 낮음. 유형은 `출처 없음`, `출처와 다름`, `합계 불일치`, `지나친 단정`, `요청과 다름`, `빠짐` 가운데 하나다.
 
 ```
-비교표 가격 행 — [높음] [출처 없음] B사 가격에 출처 번호가 없다 — sources/에 B사 가격표가 없음 — 확인함
-요약 둘째 줄 — [중간] [지나친 단정] "가격 때문에 이탈"이라고 썼다 — 자료는 가격 인상과 이탈이 같은 달이었다는 것만 보여 준다 — 확인함
+1. 비교표 가격 행 — [높음] [출처 없음] B사 가격에 출처 번호가 없다 — sources/에 B사 가격표가 없음 — 확인함
+2. 요약 둘째 줄 — [중간] [지나친 단정] "가격 때문에 이탈"이라고 썼다 — 자료는 가격 인상과 이탈이 같은 달이었다는 것만 보여 준다 — 확인함
+3. 채널별 표 — [높음] [합계 불일치] 채널별 건수의 합이 적힌 합계와 다르다 — 부분의 합 118, 적힌 합계 128 — 확인함
 ```
 
 문제가 없으면 "찾은 문제 없음"이라고 쓰고, 확인한 범위를 한 줄로 적는다.

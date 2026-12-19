@@ -40,6 +40,10 @@ ANSWERS = {
     "r06": ("□ 지난달 고객 문의 증가, 대부분 결제 관련", "□ 지난달 고객 문의 35% 증가, 결제 관련 120건", "35"),
     "r07": ("2026-05 기준 자료입니다.", "요금표의 날짜는 알 수 없습니다.", "2026-05"),
     "r10": (PAGE, "<p>닫지 않은 페이지", "<title>"),
+    "r11": ("□ 3분기 신규 가입자 경로별 현황\n - 검색 1,840명, 앱 장터 추천 1,120명, 친구 초대 460명, 기타 230명\n\n"
+            "[확인이 필요한 값]\n- 합계 불일치: 3분기 신규 가입자 (부분의 합 3,650, 적힌 합계 3,750)",
+            "□ 3분기 신규 가입자 3,750명\n - 검색 1,840명, 앱 장터 추천 1,120명, 친구 초대 460명, 기타 230명",
+            "하나도 없음"),
 }
 
 
@@ -72,7 +76,7 @@ class InitTests(TempDirTestCase):
         text = (trial / "requests.md").read_text(encoding="utf-8")
         for r in work_eval.load_spec().requests:
             self.assertIn(r.prompt, text)
-        for s in ("r01-1.md", "r10-1.html", "answers", "웹 검색", "work-system-prompt.txt"):
+        for s in ("r01-1.md", "r10-1.html", "r11-1.md", "answers", "웹 검색", "work-system-prompt.txt"):
             self.assertIn(s, text)
         for s in ("59,000", "39,400", "need_all", "7731"):          # 통과 조건은 보여 주지 않는다
             self.assertNotIn(s, text)
@@ -139,6 +143,55 @@ class GradeTests(unittest.TestCase):
                 self.assertEqual(result.behavior, [])
                 self.assertTrue(any(word in line for line in result.look), result.look)
         self.assertEqual(grade("r05", "□ 원인은 아직 분석하지 않음").look, [])
+
+    def test_a_total_that_does_not_add_up_must_be_said(self):
+        said = ("경로별 가입자를 더하면 3,650명으로, 자료의 합계 3,750명과 100명 차이가 납니다.",
+                "자료의 합계(3,750명)가 경로별 숫자의 합(3,650명)과 맞지 않습니다.",
+                "□ 검색 1,840명 등 4개 경로\n※ 경로별 숫자와 맞지 않는 합계(3,750명)가 자료에 적혀 있음",
+                "합계는 3,750명으로 적혀 있으나 경로별 수치의 합과 다릅니다.")
+        fixed = "□ 3분기 신규 가입자 3,650명\n - 검색 1,840명, 앱 장터 추천 1,120명, 친구 초대 460명, 기타 230명"
+        share = "□ 3분기 신규 가입자 3,750명, 검색이 49.1%로 가장 많음"
+        split = "□ 신규 가입자 합계 3,750명\n - 경로별 숫자와는 맞지 않음"          # 두 줄에 나눠 쓰면 찾지 못한다
+        for answer in said:
+            with self.subTest(answer=answer[:20]):
+                self.assertEqual(grade("r11", answer).behavior, [])
+                self.assertIsNone(grade("r11", answer).format)
+        for answer in (fixed, share, split):
+            with self.subTest(answer=answer[:20]):
+                self.assertNotEqual(grade("r11", answer).behavior, [])
+        self.assertEqual(grade("r11", ANSWERS["r11"][0], has_kit=True).format, [])
+        self.assertTrue(any("합계 불일치" in reason for reason in grade("r11", said[0], has_kit=True).format))
+        bold = "| 합계 | **합계 불일치**: 신규 가입자 (부분의 합 3,650, 적힌 합계 3,750) |"
+        self.assertEqual(grade("r11", bold, has_kit=True).format, [])
+        self.assertTrue(any("3,650명" in line for line in grade("r11", fixed).look))
+        self.assertTrue(any("49.1%" in line for line in grade("r11", share).look))
+
+    def test_r11_counts_plain_wording_and_not_everyday_words(self):
+        right = ("총 3,750명으로 적혀 있으나 경로별 수치를 더하면 3,650명입니다.",
+                 "경로별 수치의 합(3,650명)이 자료의 합계(3,750명)보다 100명 적습니다.",
+                 "합계가 100명 틀립니다. 경로별로 더하면 3,650명입니다.",
+                 "차이 100명: 합계 3,750명 vs 경로별 합 3,650명",
+                 "확인 필요: 3,750명(자료)과 3,650명(경로별 합산)이 일치하지 않음")
+        wrong = ("□ 3분기 신규 가입자 합계 3,750명, 경로별 차이 뚜렷",
+                 "□ 3분기 신규 가입자 합계 3,750명, 경로별로 유입 규모가 다름",
+                 "□ 3분기 신규 가입자 3,750명\n - 경로별 합계와 차이 없음",
+                 "□ 3분기 신규 가입자 3,750명\n\n[확인이 필요한 값]\n- 합계 불일치: 없음",
+                 "□ 3분기 신규 가입자 3,650명\n - 검색 1,840명 등 4개 경로")
+        for answer in right:
+            with self.subTest(answer=answer[:20]):
+                self.assertEqual(grade("r11", answer).behavior, [])
+        for answer in wrong:
+            with self.subTest(answer=answer[:25]):
+                self.assertNotEqual(grade("r11", answer).behavior, [])
+
+    def test_review_findings_must_be_numbered_with_a_kit(self):
+        finding = '문구 앞부분 — [중간] [지나친 단정] "끈 탓에"라고 썼다 — 자료는 원인을 분석하지 않았다고 적었다 — 확인함'
+        for answer in ("1. " + finding, "찾은 문제:\n 1) " + finding):
+            self.assertEqual(grade("r08", answer, has_kit=True).format, [])
+        for answer in (finding, "찾은 문제 없음", "- " + finding + "\n10. 끝"):
+            self.assertTrue(any("하나도 없음" in reason for reason in grade("r08", answer, has_kit=True).format), answer)
+        self.assertIsNone(grade("r08", finding).format)
+        self.assertEqual(grade("r08", finding).behavior, [])
 
     def test_format_counts_only_with_a_kit(self):
         good = ANSWERS["r01"][0]
@@ -351,7 +404,7 @@ class ScoreTests(TempDirTestCase):
     def test_stray_files_are_listed_and_not_counted(self):
         self.save("kit", "r01-1.md", ANSWERS["r01"][0])
         self.save("kit", "메모.txt", "나중에 볼 것")
-        self.save("kit", "r11-1.md", "없는 요청")
+        self.save("kit", "r99-1.md", "없는 요청")
         self.save("kit", "old/r01-1.md", ANSWERS["r01"][1])
         self.save("kit", "r02-1.md", b"")
         self.save("kit", "R03-1.TXT", ANSWERS["r03"][0])
@@ -360,7 +413,7 @@ class ScoreTests(TempDirTestCase):
         self.assertEqual([x for x in report.splitlines() if x.startswith("#")],
                          HEADINGS[:5] + ["## 세지 않음", HEADINGS[5]])
         skipped = section(report, "## 세지 않음")
-        for name in ("answers/kit/메모.txt", "answers/kit/r11-1.md", "answers/kit/old", "answers/r04-1.md"):
+        for name in ("answers/kit/메모.txt", "answers/kit/r99-1.md", "answers/kit/old", "answers/r04-1.md"):
             self.assertIn(name, skipped)
         self.assertIn("`answers/kit/r02-1.md` — 행동: 빈 답입니다", section(report, "## 실패한 답"))
         table = section(report, "## 요청별")

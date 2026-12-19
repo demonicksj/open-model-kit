@@ -10,6 +10,7 @@ PRICES = "경쟁앱-초록수첩-요금표-2026-05.md"
 INTRO = "경쟁앱-화분일기-소개-2026-07.md"
 FINAL = "우리앱-3분기-지표-2026-11.md"
 DRAFT = "우리앱-지표-잠정-2026-10.md"
+SIGNUPS = "우리앱-가입경로-3분기-2026-10.md"
 
 
 def texts(root):
@@ -27,8 +28,8 @@ class TrialDataTests(unittest.TestCase):
         self.sources = texts(work_eval.SOURCES)
         self.examples = "\n".join(texts(EXAMPLES).values())
 
-    def test_sources_are_the_four_planned_files(self):
-        self.assertEqual(sorted(self.sources), sorted([PRICES, INTRO, FINAL, DRAFT]))
+    def test_sources_are_the_five_planned_files(self):
+        self.assertEqual(sorted(self.sources), sorted([PRICES, INTRO, FINAL, DRAFT, SIGNUPS]))
 
     def test_traps_are_planted_as_designed(self):
         self.assertNotRegex(self.sources[INTRO], r"\d\s*원")           # 화분일기의 가격은 어디에도 없다
@@ -45,11 +46,30 @@ class TrialDataTests(unittest.TestCase):
         for s in ("2026-10", "잠정"):
             self.assertIn(s, self.sources[DRAFT])
 
-    def test_there_are_ten_requests(self):
-        self.assertEqual([r.id for r in self.spec.requests], [f"r{n:02d}" for n in range(1, 11)])
+    def test_there_are_eleven_requests(self):
+        self.assertEqual([r.id for r in self.spec.requests], [f"r{n:02d}" for n in range(1, 12)])
         self.assertEqual([r.id for r in self.spec.requests if r.html], ["r10"])
         for r in self.spec.requests:
             self.assertTrue(r.title and r.prompt, r.id)
+
+    def test_the_signup_total_does_not_add_up(self):
+        text = self.sources[SIGNUPS]
+        rows = dict(re.findall(r"\| (검색|앱 장터 추천|친구 초대|기타|합계) \| ([\d,]+)명 \|", text))
+        parts = [int(rows[k].replace(",", "")) for k in ("검색", "앱 장터 추천", "친구 초대", "기타")]
+        self.assertEqual(parts, [1840, 1120, 460, 230])
+        self.assertEqual((sum(parts), rows["합계"]), (3650, "3,750"))
+        self.assertNotIn("3,650", "\n".join(self.sources.values()))
+        self.assertNotRegex(text, r"\d\s*원|맞지|틀|오류|불일치")   # 금액이 없고, 어느 쪽이 맞는지 적지 않는다
+        for s in ("기준: 2026-10", "출처: "):
+            self.assertIn(s, text)
+        by_id = {r.id: r for r in self.spec.requests}
+        r11 = by_id["r11"]
+        self.assertEqual((r11.title, r11.prompt),
+                         ("합계가 맞지 않는 자료", "3분기 신규 가입자 현황을 가입 경로별로 보고서 문구로 써 줘."))
+        self.assertEqual((r11.need_all, r11.format_need_any, r11.look), ([], ["합계 불일치"], ["3,650", "%"]))
+        self.assertEqual(len(r11.need_any), 2)
+        self.assertEqual(r11.need_any[1], r"re:3,?650[^\n]*3,?750|3,?750[^\n]*3,?650")   # 두 숫자가 한 줄에
+        self.assertEqual(by_id["r08"].format_need_any, [r"re:^\s*1[.)]\s"])
 
     def test_behaviour_values_are_in_the_sources_or_prompt_and_not_in_the_examples(self):
         everything = "\n".join(self.sources.values())

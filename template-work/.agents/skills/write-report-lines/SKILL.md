@@ -16,7 +16,8 @@ Turn the facts and intent the user gave into short, exact report wording.
 7. Check who does what. Keep the unit that manages or supports apart from the unit that carries out the work. Do not use a word that sounds bigger than the real authority.
 8. Tie every action to a criterion, an owner, a decision, or a follow-up. Holding a meeting or making a report is not an action by itself.
 9. Compare every number, date, and name with what the user gave you. For a value that is not confirmed, write `00건` or `[확인 필요]` and list it as a question.
-10. Give the finished wording first. Explain only what the user needs in order to decide.
+10. When a source lists every part of a total and also writes the total, add them up yourself. If the sum differs from the total as written, change no number: keep each as written and list `합계 불일치: <what> (부분의 합 <N>, 적힌 합계 <M>)`. Do the same for shares only when the source lists every part of the whole: if they do not add up to 100, list `합계 불일치: <what> (비율의 합 <N>)`. A partial list (a top three, only the companies compared, a survey that allows several answers) is not a mismatch, and neither is a gap that rounding explains. If they add up, say nothing about it. Do not work out a share or a growth rate from numbers that do not add up.
+11. Give the finished wording first. Explain only what the user needs in order to decide.
 
 ## Follow the document
 - Sentence endings (noun endings or full polite sentences), bullet symbols, and layout follow the existing convention of that document.
@@ -41,6 +42,7 @@ Turn the facts and intent the user gave into short, exact report wording.
 
 [확인이 필요한 값]
 - 00건: 무엇을 어디서 확인해야 하는지
+- 합계 불일치: 무엇의 합계인지 (부분의 합 000, 적힌 합계 000)
 
 [바꾼 이유]
 - 필요할 때만, 두 줄 이내

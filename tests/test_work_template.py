@@ -77,6 +77,42 @@ class WorkRulesTests(unittest.TestCase):
             for s in wanted:
                 self.assertIn(s, skill(name), name)
 
+    def test_findings_and_open_questions_are_numbered(self):
+        review = skill("review-draft")
+        for s in ("1. 위치 — [심각도] [유형] 문제 — 근거 — 확인함|추정", "1. 비교표 가격 행 — [높음]",
+                  "2. 요약 둘째 줄 — [중간]", "numbered from 1", "번호로 답할 수 있다"):
+            self.assertIn(s, review)
+        feature = skill("define-feature")
+        self.assertIn("[열린 질문]\n1. 결정이 필요한 것과 결정할 사람", feature)
+        self.assertIn("numbered from 1", feature)
+        example = (WORK / "examples/feature-definition.md").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"\[열린 질문\]\n(..)", example), ["1.", "1."])
+
+    def test_number_skills_check_that_figures_add_up(self):
+        for name in ("write-report-lines", "competitor-brief", "review-draft"):
+            for s in ("합계 불일치", "add them up", "rounding explains"):
+                self.assertIn(s, skill(name), name)
+        for name in ("write-report-lines", "competitor-brief"):
+            for s in ("change no number", "say nothing about it",
+                      "- 합계 불일치: 무엇의 합계인지 (부분의 합 000, 적힌 합계 000)"):
+                self.assertIn(s, skill(name), name)
+        self.assertIn("Do not work out a share or a growth rate", skill("write-report-lines"))
+        review = skill("review-draft")
+        for s in ("`합계 불일치`", "Numbers that do not add up to their total", "[높음] [합계 불일치]"):
+            self.assertIn(s, review)
+        for name in ("define-feature", "write-user-stories", "build-html-page"):
+            self.assertNotIn("합계 불일치", skill(name), name)
+        self.assertNotIn("합계 불일치", (WORK / "AGENTS.md").read_text(encoding="utf-8"))
+        for p in sorted((WORK / "examples").iterdir()):
+            self.assertNotIn("합계 불일치", p.read_text(encoding="utf-8"), p.name)
+
+    def test_sum_check_applies_only_to_a_complete_list(self):
+        for name in ("write-report-lines", "competitor-brief", "review-draft"):
+            for s in ("lists every part", "A partial list", "비율의 합"):
+                self.assertIn(s, skill(name), name)
+            self.assertNotIn("or the shares do not add up to 100,", skill(name), name)
+        self.assertIn("Do not work out a share or a growth rate", skill("competitor-brief"))
+
     def test_rules_are_english_outside_the_output_frames(self):
         parts = [(WORK / "AGENTS.md").read_text(encoding="utf-8")]
         parts += [skill(name).split("## Output format")[0] for name in SKILLS]
@@ -195,6 +231,15 @@ class WorkDocsTests(unittest.TestCase):
             self.assertIn(s, evals)
         for s in ("키트 폴더 밖", "r01-1.md.txt", "work-system-prompt.txt"):
             self.assertIn(s, evals)
+        for s in ("자료 5개와 요청 11개", "붙여 넣기 22번", "| r11 합계가 맞지 않는 자료 |", "합계 불일치",
+                  "11개 가운데 8개", "두 줄에 나눠", "비율을 계산한 답", "열어서 확인"):
+            self.assertIn(s, evals)
+        for s in ("한 번 일어난 실패", "지울 것을 먼저", "지워서 재기", "지운 채로", "A, B"):
+            self.assertIn(s, evals)                                # 규칙을 줄이는 안내
+        for s in ("요청 10개", "자료 4개", "붙여 넣기 20번"):
+            self.assertNotIn(s, readme + guide + evals)
+        for s in ("0.5.1", "review-draft", "합계 불일치", "예시 파일은 갱신하지 않"):
+            self.assertIn(s, guide)
         self.assertNotIn("sajkim", readme + guide + evals)
         self.assertIn("github.com/demonicksj/open-model-kit", readme)
         self.assertIn("github.com/demonicksj/open-model-kit", guide)
