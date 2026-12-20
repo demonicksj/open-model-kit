@@ -161,7 +161,7 @@ class RealWorkTemplateTests(TempDirTestCase):
         self.assertIn("work-system-prompt.txt", r.stdout)
         self.assertTrue(project.SYSTEM_PROMPT.is_file())
         data = json.loads((self.root / WORK_MANIFEST).read_text(encoding="utf-8"))
-        self.assertEqual((data["kind"], data["version"]), ("work", "0.5.1"))
+        self.assertEqual((data["kind"], data["version"]), ("work", "0.5.2"))
         self.assertIn("바뀐 것이 없습니다", kit("update", self.root).stdout)
 
     def test_installed_checker_runs_from_the_project(self):

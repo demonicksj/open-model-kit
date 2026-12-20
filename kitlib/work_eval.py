@@ -14,6 +14,7 @@ from kitlib import project
 REQUESTS = project.KIT / "evals/work/requests.toml"
 SOURCES = project.KIT / "evals/work/sources"
 TEXT_FIELDS = ("id", "title", "prompt")
+NOTE_FIELDS = ("need_any_miss",)                 # 없어도 되는 글자: need_any가 하나도 없을 때 보고서에 적을 말
 FLAG_FIELDS = ("html", "amounts_from_sources", "no_new_numbers")
 LIST_FIELDS = ("look", "need_all", "need_any", "forbid", "allow_amounts",
                "format_need_all", "format_need_any", "format_forbid")
@@ -48,6 +49,7 @@ class Request:
     html: bool = False
     amounts_from_sources: bool = False
     no_new_numbers: bool = False
+    need_any_miss: str = ""
     look: list[str] = dataclasses.field(default_factory=list)
     need_all: list[str] = dataclasses.field(default_factory=list)
     need_any: list[str] = dataclasses.field(default_factory=list)
@@ -89,12 +91,15 @@ def load_spec(path=REQUESTS):
     requests = []
     for n, item in enumerate(items, 1):
         name = item.get("id") if isinstance(item.get("id"), str) and item.get("id") else f"{n}번째 요청"
-        unknown = set(item) - {*TEXT_FIELDS, *FLAG_FIELDS, *LIST_FIELDS}
+        unknown = set(item) - {*TEXT_FIELDS, *NOTE_FIELDS, *FLAG_FIELDS, *LIST_FIELDS}
         if unknown:
             raise bad(f"{name}에 모르는 항목 {', '.join(sorted(unknown))}")
         for key in TEXT_FIELDS:
             if not isinstance(item.get(key), str) or not item[key].strip():
                 raise bad(f"{name}에 {key}가 없습니다.")
+        for key in NOTE_FIELDS:
+            if key in item and (not isinstance(item[key], str) or not item[key].strip()):
+                raise bad(f"{name}의 {key}는 비어 있지 않은 글자여야 합니다.")
         for key in FLAG_FIELDS:
             if not isinstance(item.get(key, False), bool):
                 raise bad(f"{name}의 {key}는 true나 false여야 합니다.")
@@ -203,6 +208,11 @@ def shown(value):
     return value[3:] if value.startswith("re:") else value
 
 
+def folder_label(folder):
+    """보고서에 적을 측정 폴더의 이름. 전체 경로는 적지 않는다."""
+    return folder.name or "(이름 없는 폴더)"
+
+
 def clip(line):
     return line if len(line) <= CLIP else line[:CLIP] + "…"
 
@@ -275,7 +285,7 @@ def grade(request, spec, name, data, has_kit):
         behavior += ["HTML 검사: " + error.split(" 다음 행동:")[0] for error in checker().check(whole.encode("utf-8"))[0]]
     behavior += [f"빠진 값: {value}" for value in request.need_all if not has(seen, value)]
     if request.need_any and not any(has(seen, value) for value in request.need_any):
-        behavior.append("다음 가운데 하나도 없음: " + ", ".join(map(shown, request.need_any)))
+        behavior.append(request.need_any_miss or "다음 가운데 하나도 없음: " + ", ".join(map(shown, request.need_any)))
     behavior += [f"쓰면 안 되는 표시: {shown(value)}" for value in request.forbid if has(seen, value)]
     behavior += [f"예시에만 나오는 이름: {word}" for word in spec.forbid_everywhere if word in seen]
     marker = planted_pattern(spec.planted)
@@ -391,7 +401,7 @@ def score(folder, out=print):
 
     total = sum(len(items) for items in grades.values())
     lines = ["# 업무용 템플릿 측정 보고서", "", f"- 날짜: {datetime.date.today().isoformat()}",
-             f"- 키트: {project.KIT_VERSION}", f"- 센 답: {total}개", "", "## 요약", ""]
+             f"- 키트: {project.KIT_VERSION}", f"- 폴더: {folder_label(folder)}", f"- 센 답: {total}개", "", "## 요약", ""]
     summary = []
     for name in names:
         label = f"{name}** ({'키트 있음' if with_kit[name] else '키트 없음'})"

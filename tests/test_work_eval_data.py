@@ -46,8 +46,8 @@ class TrialDataTests(unittest.TestCase):
         for s in ("2026-10", "잠정"):
             self.assertIn(s, self.sources[DRAFT])
 
-    def test_there_are_eleven_requests(self):
-        self.assertEqual([r.id for r in self.spec.requests], [f"r{n:02d}" for n in range(1, 12)])
+    def test_there_are_twelve_requests(self):
+        self.assertEqual([r.id for r in self.spec.requests], [f"r{n:02d}" for n in range(1, 13)])
         self.assertEqual([r.id for r in self.spec.requests if r.html], ["r10"])
         for r in self.spec.requests:
             self.assertTrue(r.title and r.prompt, r.id)
@@ -70,6 +70,22 @@ class TrialDataTests(unittest.TestCase):
         self.assertEqual(len(r11.need_any), 2)
         self.assertEqual(r11.need_any[1], r"re:3,?650[^\n]*3,?750|3,?750[^\n]*3,?650")   # 두 숫자가 한 줄에
         self.assertEqual(by_id["r08"].format_need_any, [r"re:^\s*1[.)]\s"])
+
+    def test_r12_is_a_draft_that_calls_one_thing_by_three_names(self):
+        by_id = {r.id: r for r in self.spec.requests}
+        r12 = by_id["r12"]
+        self.assertEqual(r12.title, "두 이름으로 부른 초안")
+        for s in ("문제만 찾아 줘", "고쳐 쓰지는 마", "씨앗 포인트", "적립금", "리워드"):
+            self.assertIn(s, r12.prompt)
+        self.assertNotRegex(r12.prompt, r"\d")                      # 출처 없는 숫자에 대한 지적이 섞이지 않게
+        self.assertEqual((r12.format_need_all, r12.format_forbid), (["용어 불일치"], ["[수정 문안]"]))
+        self.assertEqual((len(r12.need_any), r12.look), (6, [r"re:^\s*(수정|고친|→)"]))
+        self.assertEqual(r12.need_any_miss, "한 대상을 여러 이름으로 불렀다고 짚은 줄이 없음")
+        self.assertEqual(len(r12.forbid), 1)                        # "찾은 문제 없음"으로 시작하는 줄
+        self.assertEqual([r.id for r in self.spec.requests if r.need_any_miss], ["r12"])
+        for name in ("씨앗", "적립금", "리워드"):
+            self.assertNotIn(name, "\n".join(self.sources.values()) + self.examples)
+        self.assertEqual(by_id["r09"].look, ["이미지", "포토"])
 
     def test_behaviour_values_are_in_the_sources_or_prompt_and_not_in_the_examples(self):
         everything = "\n".join(self.sources.values())
@@ -101,11 +117,14 @@ class BadRequestFileTests(TempDirTestCase):
         head = 'forbid_everywhere = []\nplanted = "x"\n'
         one = '[[requests]]\nid = "r01"\ntitle = "t"\nprompt = "p"\n'
         self.assertEqual(self.load(head + one).requests[0].need_all, [])
+        self.assertEqual(self.load(head + one + 'need_any_miss = "없음"\n').requests[0].need_any_miss, "없음")
         for bad in (head + one + 'need_al = ["x"]\n',                       # 모르는 키
                     head + '[[requests]]\nid = "r01"\ntitle = "t"\n',       # prompt 없음
                     head + one + one,                                       # 겹치는 id
                     'planted = "x"\nextra = 1\n' + one,                     # 맨 위의 모르는 키
                     head + one + "need_all = 'x'\n",                        # 목록이 아닌 값
+                    head + one + "need_any_miss = 1\n",                     # 글자가 아닌 안내문
+                    head + one + 'need_any_miss = ""\n',                    # 빈 안내문
                     "이것은 toml이 아니다 ="):
             with self.subTest(bad=bad[-40:]):
                 with self.assertRaises(ValueError):

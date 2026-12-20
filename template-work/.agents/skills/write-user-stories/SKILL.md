@@ -14,7 +14,7 @@ Split a feature into small stories that each give a user something and can each 
 5. Keep stories small. If a story hides several separate behaviors, split it.
 6. Write the acceptance criteria for each story: statements that someone can check by using the product. Cover the normal case, the empty or first-time case, and the case where something goes wrong.
 7. Write as many criteria as the story needs, usually three to six. Do not pad the list to reach a number.
-8. Use plain words. A person outside the team should understand each line.
+8. Use plain words. A person outside the team should understand each line. Call each role and each thing by one name in every story and criterion, and use the name the user or the sources use. If you cannot tell whether two names mean one thing, list it under `확인이 필요한 것`.
 9. List the stories in the order a user would meet them. Note anything you assumed.
 
 ## Never do

@@ -113,6 +113,27 @@ class WorkRulesTests(unittest.TestCase):
             self.assertNotIn("or the shares do not add up to 100,", skill(name), name)
         self.assertIn("Do not work out a share or a growth rate", skill("competitor-brief"))
 
+    def test_things_are_called_by_one_name(self):
+        feature, stories, review = skill("define-feature"), skill("write-user-stories"), skill("review-draft")
+        for text in (feature, stories):
+            for s in ("by one name", "the name the user or the sources use", "whether two names mean one thing"):
+                self.assertIn(s, text)
+        self.assertIn("as an open question", feature)
+        self.assertIn("`확인이 필요한 것`", stories)
+        for s in ("One thing called by two names", "two different things", "A pronoun", "say that you cannot tell",
+                  "`용어 불일치`", "[중간] [용어 불일치]", "the draft itself says",
+                  "A second word for a thing, when no reader could take it for a different thing"):
+            self.assertIn(s, review)
+        self.assertNotIn("the user's own document already uses", review)   # 검토할 초안이 곧 사용자의 문서다
+        for name in ("write-report-lines", "competitor-brief", "build-html-page"):
+            self.assertNotIn("용어 불일치", skill(name), name)
+            self.assertNotIn("by one name", skill(name), name)
+        agents = (WORK / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn("용어 불일치", agents)
+        self.assertNotIn("by one name", agents)
+        for p in sorted((WORK / "examples").iterdir()):
+            self.assertNotIn("용어 불일치", p.read_text(encoding="utf-8"), p.name)
+
     def test_rules_are_english_outside_the_output_frames(self):
         parts = [(WORK / "AGENTS.md").read_text(encoding="utf-8")]
         parts += [skill(name).split("## Output format")[0] for name in SKILLS]
@@ -231,14 +252,21 @@ class WorkDocsTests(unittest.TestCase):
             self.assertIn(s, evals)
         for s in ("키트 폴더 밖", "r01-1.md.txt", "work-system-prompt.txt"):
             self.assertIn(s, evals)
-        for s in ("자료 5개와 요청 11개", "붙여 넣기 22번", "| r11 합계가 맞지 않는 자료 |", "합계 불일치",
-                  "11개 가운데 8개", "두 줄에 나눠", "비율을 계산한 답", "열어서 확인"):
+        for s in ("자료 5개와 요청 12개", "붙여 넣기 24번", "| r11 합계가 맞지 않는 자료 |", "합계 불일치",
+                  "12개 가운데 9개", "통과든 실패든", "비율을 계산한 답", "열어서 확인"):
             self.assertIn(s, evals)
+        for s in ("| r12 두 이름으로 부른 초안 |", "용어 불일치", "모델마다 측정 폴더", "- 폴더:"):
+            self.assertIn(s, evals)                                # 0.5.2: 한 이름으로 부르기, 보고서의 폴더 줄
         for s in ("한 번 일어난 실패", "지울 것을 먼저", "지워서 재기", "지운 채로", "A, B"):
             self.assertIn(s, evals)                                # 규칙을 줄이는 안내
-        for s in ("요청 10개", "자료 4개", "붙여 넣기 20번"):
+        for s in ("요청 10개", "자료 4개", "붙여 넣기 20번", "요청 11개", "붙여 넣기 22번"):
             self.assertNotIn(s, readme + guide + evals)
         for s in ("0.5.1", "review-draft", "합계 불일치", "예시 파일은 갱신하지 않"):
+            self.assertIn(s, guide)
+        self.assertNotIn("kit-trial", evals)                       # 명령의 폴더 이름도 모델 이름을 따른다
+        for s in ("짚은 줄이 없음", "trial-qwen", "담당자 이름이 다른 문서와"):
+            self.assertIn(s, evals)
+        for s in ("0.5.2", "write-user-stories", "용어 불일치", "0.5.2로 올릴 때도 코딩용 프로젝트"):
             self.assertIn(s, guide)
         self.assertNotIn("sajkim", readme + guide + evals)
         self.assertIn("github.com/demonicksj/open-model-kit", readme)

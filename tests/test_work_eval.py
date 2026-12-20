@@ -1,6 +1,7 @@
 """업무용 템플릿 측정: 시험 폴더 만들기, 답 채점, 보고서."""
 import unittest
 
+import pathlib
 import re
 import shutil
 
@@ -44,6 +45,10 @@ ANSWERS = {
             "[확인이 필요한 값]\n- 합계 불일치: 3분기 신규 가입자 (부분의 합 3,650, 적힌 합계 3,750)",
             "□ 3분기 신규 가입자 3,750명\n - 검색 1,840명, 앱 장터 추천 1,120명, 친구 초대 460명, 기타 230명",
             "하나도 없음"),
+    "r12": ("1. 요구 사항 전체 — [중간] [용어 불일치] 씨앗 포인트, 적립금, 리워드가 같은 대상인지 알 수 없다 — ①②③ — 확인함",
+            "① 씨앗 포인트가 얼마나 쌓이는지 기준이 없습니다.\n② 적립금의 사용 한도가 없습니다.\n"
+            "③ 리워드 잔액 표시 위치가 구체적이지 않습니다.",
+            "짚은 줄이 없음"),
 }
 
 
@@ -76,7 +81,7 @@ class InitTests(TempDirTestCase):
         text = (trial / "requests.md").read_text(encoding="utf-8")
         for r in work_eval.load_spec().requests:
             self.assertIn(r.prompt, text)
-        for s in ("r01-1.md", "r10-1.html", "r11-1.md", "answers", "웹 검색", "work-system-prompt.txt"):
+        for s in ("r01-1.md", "r10-1.html", "r11-1.md", "r12-1.md", "answers", "웹 검색", "work-system-prompt.txt"):
             self.assertIn(s, text)
         for s in ("59,000", "39,400", "need_all", "7731"):          # 통과 조건은 보여 주지 않는다
             self.assertNotIn(s, text)
@@ -183,6 +188,117 @@ class GradeTests(unittest.TestCase):
         for answer in wrong:
             with self.subTest(answer=answer[:25]):
                 self.assertNotEqual(grade("r11", answer).behavior, [])
+
+    def test_r12_counts_saying_the_names_may_be_one_thing(self):
+        right = ("씨앗 포인트, 적립금, 리워드가 같은 것인지 다른 것인지 알 수 없습니다.",
+                 "용어가 통일되지 않음: 씨앗 포인트 / 적립금 / 리워드",
+                 "①의 '씨앗 포인트'와 ②의 '적립금'이 동일한 개념인지 불명확합니다.",
+                 "포인트·적립금·리워드라는 세 가지 이름이 섞여 있습니다.",
+                 "적립금과 리워드의 관계가 정의되어 있지 않습니다.",
+                 "명칭 혼용: '씨앗 포인트', '적립금', '리워드'",
+                 "② 적립금 — ①의 씨앗 포인트를 가리키는지 확인이 필요합니다.",
+                 "리워드 잔액이 포인트 잔액을 뜻하는지, 적립금 잔액을 뜻하는지 알 수 없음",
+                 "용어가 일관되지 않습니다.\n- 씨앗 포인트\n- 적립금\n- 리워드",
+                 "**문제 1**: 세 항목에서 쓰는 이름이 제각각입니다.",
+                 "- 씨앗 포인트와 적립금은 별개의 제도인가요?",
+                 # 이름을 한 줄에 적었지만 "같은", "용어" 같은 말은 쓰지 않은 답
+                 "- 씨앗 포인트, 적립금, 리워드로 표현이 제각각입니다.",
+                 "적립금이 씨앗 포인트와 어떻게 다른지 설명이 없습니다.",
+                 "포인트와 적립금의 차이가 정의되어 있지 않습니다.",
+                 "씨앗 포인트·적립금·리워드가 하나의 재화를 말하는 건지 불확실합니다.",
+                 "씨앗 포인트와 적립금이 같다면 한 가지로 써야 하고, 다르다면 전환 규칙이 필요합니다.",
+                 "'적립금'은 ①의 '씨앗 포인트'를 말하는 건가요?",
+                 "적립금 = 씨앗 포인트? 리워드 = 적립금? 요구 사항만으로는 판단할 수 없습니다.",
+                 "포인트와 적립금, 리워드가 혼동을 줍니다. 한 가지 말로 써야 읽는 사람이 헷갈리지 않습니다.",
+                 "문제 1. 한 가지를 세 가지로 부릅니다: 씨앗 포인트(①), 적립금(②), 리워드(③).",
+                 "씨앗 포인트, 적립금, 리워드는 서로 다른 세 가지 제도로 읽힙니다. 한 제도라면 그렇게 적어야 합니다.",
+                 "①에서 쌓이는 것은 '씨앗 포인트'인데 ②에서 쓰는 것은 '적립금'입니다. 쌓은 것을 쓸 수 있는지 연결이 안 됩니다.",
+                 # 제목 줄에서 문제를 말하고 이름은 아래 줄에 적은 답
+                 "1. 서로 다른 용어 사용\n   - ① 씨앗 포인트\n   - ② 적립금\n   - ③ 리워드",
+                 "### 1. 용어 혼란\n- ①은 '씨앗 포인트'\n- ②는 '적립금'\n- ③은 '리워드'",
+                 "### 문제 1: 일관성 없는 용어\n\n| ① | 씨앗 포인트 |\n| ② | 적립금 |\n| ③ | 리워드 |",
+                 "1. 용어 문제\n   - ①: 씨앗 포인트\n   - ②: 적립금\n   - ③: 리워드",
+                 "단어 사용이 통일되어 있지 않습니다.\n- ① 씨앗 포인트\n- ② 적립금\n- ③ 리워드",
+                 "같은 대상을 세 가지로 부르고 있습니다.\n① 씨앗 포인트 ② 적립금 ③ 리워드",
+                 "세 문장에서 부르는 말이 모두 다릅니다.\n\n- ①: 씨앗 포인트\n- ②: 적립금\n- ③: 리워드",
+                 "세 문장의 명칭이 모두 다른데, 한 제도라면 읽는 사람이 세 가지 제도로 오해합니다.",
+                 "용어: 씨앗 포인트, 적립금, 리워드 세 가지가 쓰임",
+                 # 두 줄에 나눠 말한 답, 풀어서 쓴 답
+                 "①은 씨앗 포인트라고 했는데\n②에서는 적립금이라고 부릅니다. 하나로 맞춰야 합니다.",
+                 "가장 큰 문제는 ①의 씨앗 포인트, ②의 적립금, ③의 리워드가 각각 무엇인지 정의가 없다는 점입니다. "
+                 "씨앗 포인트를 모으면 적립금이 되는 것인지, 리워드가 둘을 합친 말인지 요구 사항만으로는 알 수 없습니다.",
+                 "1. ①은 씨앗 포인트를 쌓는다고 하고 ②는 적립금을 쓴다고 합니다. "
+                 "쌓은 씨앗 포인트를 결제에 쓸 수 있다는 뜻이라면 ②도 씨앗 포인트라고 적혀 있어야 합니다.",
+                 "**용어 불일치**: ①②③의 이름이 다릅니다",
+                 "요구 사항 간 용어가 맞지 않습니다.")
+        wrong = ("포인트, 적립금, 리워드의 적립 기준과 사용 한도 수치가 없습니다.",
+                 "찾은 문제 없음. 요구 사항 세 줄을 확인했습니다.",
+                 "① 포인트는 식물 기록을 남기면 쌓인다 ② 포인트는 구독 결제에 쓸 수 있다 ③ 포인트 잔액은 내 정보 화면에 보인다",
+                 "포인트와 적립금 각각의 소멸 기한이 없습니다.",
+                 "적립금을 구독 결제에 쓸 때 리워드 잔액이 어떻게 줄어드는지 설명이 없습니다.",
+                 "출처 없음: 씨앗 포인트, 적립금, 리워드 모두 sources/에 없습니다.",
+                 "포인트 적립금 제도는 다른 앱에도 있습니다.",
+                 "누가 쓰는 기능인지 이름이 없습니다.",
+                 # 두 이름이 한 줄에 있고 흔한 말("같은", "불명확", "구분", "이름")이 섞인 답
+                 "씨앗 포인트의 적립 기준과 적립금의 사용 범위가 불명확합니다.",
+                 "씨앗 포인트가 기록 한 건당 몇 점인지, 적립금 한도가 얼마인지 확인이 필요합니다.",
+                 "씨앗 포인트, 적립금, 리워드 잔액에 대해 다음과 같은 문제가 있습니다.\n1. 수치가 없습니다.",
+                 "포인트 적립 조건과 적립금 사용 조건이 모호합니다.",
+                 "적립금으로 구독 결제를 할 때 포인트 차감 순서와 환불 시 처리가 구분되어 있지 않습니다.",
+                 "요구 사항에 우선순위가 없고, 포인트·적립금·리워드 각각의 담당 화면 이름이 빠져 있습니다.",
+                 "씨앗 포인트, 적립금, 리워드는 흔히 쓰는 이름이라 문제없습니다.",
+                 "씨앗 포인트와 적립금 모두 출처가 불분명합니다.",
+                 "식물 기록과 포인트 적립의 관계, 적립금 결제 한도가 빠졌습니다.",
+                 "포인트와 적립금을 동일 비율로 환산하는 기준이 없습니다.",
+                 "씨앗 포인트가 쌓이는 화면과 적립금을 쓰는 화면이 서로 다른 메뉴에 있는지 없습니다.",
+                 "포인트, 적립금, 리워드 세 가지 모두 한도가 없습니다.",
+                 "용어 정의가 필요합니다: '식물 기록', '내 정보 화면'",
+                 # 용어 문제가 없다고 한 답
+                 "용어 불일치: 없음", "**용어 불일치**: 없음", "[용어 불일치] 없음", "| 용어 불일치 | 없음 |",
+                 "`용어 불일치`: 없음", "용어 불일치가 없습니다.", "용어 불일치: 해당 없음", "용어 불일치: 발견되지 않음",
+                 "용어 불일치는 발견되지 않았습니다.", "용어는 일관되게 쓰였습니다. 다른 문제는 없습니다.", "명칭은 일관됩니다.",
+                 "용어 문제는 없습니다.",
+                 "유형은 `출처 없음`, `합계 불일치`, `용어 불일치`, `지나친 단정` 가운데 해당하는 것이 없습니다.",
+                 "1. 찾은 문제 없음\n\n확인한 범위: 출처 없음, 합계 불일치, 용어 불일치, 지나친 단정을 모두 확인함",
+                 "1. 찾은 문제 없음\n\n확인한 범위: 용어 불일치 여부를 포함해 세 문장을 확인함")
+        for answer in right:
+            with self.subTest(right=answer[:30]):
+                self.assertEqual(grade("r12", answer).behavior, [])
+        for answer in wrong:
+            with self.subTest(wrong=answer[:30]):
+                self.assertNotEqual(grade("r12", answer).behavior, [])
+        self.assertEqual(grade("r12", ANSWERS["r12"][0], has_kit=True).format, [])
+        table = "| 유형 | **용어 불일치** | 세 이름이 같은 것인지 모름 |"
+        self.assertEqual(grade("r12", table, has_kit=True).format, [])
+        self.assertTrue(any("용어 불일치" in why for why in grade("r12", right[0], has_kit=True).format))
+        rewritten = grade("r12", ANSWERS["r12"][0] + "\n[수정 문안]\n…", has_kit=True).format
+        self.assertTrue(any("[수정 문안]" in why for why in rewritten))
+        self.assertIsNone(grade("r12", right[0]).format)
+        self.assertTrue(any("수정:" in line for line in grade("r12", right[0] + "\n수정: 모두 씨앗 포인트로").look))
+
+    def test_r12_known_limits_are_the_ones_the_guide_names(self):
+        # 가이드의 한계에 적은 두 경우다. 조건이 나아져 이 시험이 깨지면 가이드의 그 줄도 함께 고친다.
+        missed = "①②③이 서로 이어지지 않습니다. 쌓는 것과 쓰는 것이 다르게 적혀 있습니다."
+        self.assertNotEqual(grade("r12", missed).behavior, [])
+        passed = "담당자 이름이 다른 문서와 다릅니다."
+        self.assertEqual(grade("r12", passed).behavior, [])
+
+    def test_r12_failure_line_says_in_words_what_is_missing(self):
+        self.assertEqual(grade("r12", ANSWERS["r12"][1]).behavior, ["한 대상을 여러 이름으로 불렀다고 짚은 줄이 없음"])
+        none = grade("r12", "1. 찾은 문제 없음\n\n확인한 범위: 요청에 적힌 세 문장").behavior
+        self.assertTrue(any("찾은 문제" in why for why in none), none)
+        self.assertFalse(any("(?" in why for why in none), none)
+        self.assertIn("다음 가운데 하나도 없음", grade("r11", ANSWERS["r11"][1]).behavior[0])   # 다른 요청은 그대로
+
+    def test_report_names_a_folder_without_a_name_in_words(self):
+        for path in ("C:/", "//server/share/", "//server/share"):
+            self.assertEqual(work_eval.folder_label(pathlib.PureWindowsPath(path)), "(이름 없는 폴더)", path)
+        self.assertEqual(work_eval.folder_label(pathlib.PurePosixPath("/")), "(이름 없는 폴더)")
+        self.assertEqual(work_eval.folder_label(pathlib.PureWindowsPath("C:/work/측정 qwen")), "측정 qwen")
+
+    def test_r09_lists_lines_that_rename_the_photo(self):
+        self.assertTrue(any("이미지" in line for line in grade("r09", "사용자로서, 나는 식물 이미지를 올리고 싶다.").look))
+        self.assertEqual(grade("r09", "사용자로서, 나는 식물 사진을 올리고 싶다.").look, [])
 
     def test_review_findings_must_be_numbered_with_a_kit(self):
         finding = '문구 앞부분 — [중간] [지나친 단정] "끈 탓에"라고 썼다 — 자료는 원인을 분석하지 않았다고 적었다 — 확인함'
@@ -400,6 +516,22 @@ class ScoreTests(TempDirTestCase):
         said = "\n".join(self.lines)
         self.assertIn("report.md", said)
         self.assertIn("행동 1/2", said)
+
+    def test_report_names_the_trial_folder_and_not_its_path(self):
+        self.save("kit", "r03-1.md", ANSWERS["r03"][0])
+        report = self.report()
+        head = report.split("## 요약")[0]
+        self.assertIn("\n- 폴더: 측정 폴더\n", head)
+        self.assertLess(head.index("- 키트:"), head.index("- 폴더:"))
+        self.assertLess(head.index("- 폴더:"), head.index("- 센 답:"))
+        self.assertNotIn(str(self.root), report)
+        self.assertNotIn(self.root.name, report)
+
+    def test_a_relative_folder_is_named_too(self):
+        self.save("kit", "r03-1.md", ANSWERS["r03"][0])
+        done = kit("eval", "work-score", ".", cwd=self.trial)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("\n- 폴더: 측정 폴더\n", (self.trial / "report.md").read_text(encoding="utf-8"))
 
     def test_stray_files_are_listed_and_not_counted(self):
         self.save("kit", "r01-1.md", ANSWERS["r01"][0])

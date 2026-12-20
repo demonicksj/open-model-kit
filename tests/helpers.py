@@ -33,9 +33,9 @@ def capture(fn, *args):
     return out.getvalue()
 
 
-def kit(*args):
+def kit(*args, cwd=None):
     return subprocess.run([sys.executable, str(KIT / "kit.py"), *map(str, args)], stdin=subprocess.DEVNULL,
-                          capture_output=True, encoding="utf-8", timeout=120)
+                          capture_output=True, encoding="utf-8", timeout=120, cwd=cwd)
 
 
 def load_check():

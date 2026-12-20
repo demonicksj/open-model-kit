@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-KIT_VERSION = "0.5.1"
+KIT_VERSION = "0.5.2"
 KIT = Path(__file__).resolve().parent.parent
 TEMPLATE = KIT / "template"
 CHECK_TOML = "harness/check.toml"
