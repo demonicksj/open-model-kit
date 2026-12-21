@@ -12,9 +12,3 @@ name = "Qwen (빠른 작업, 리뷰)"
 base_url = "http://localhost:8000/v1"
 model = "qwen-model-name"
 api_key_env = "OPEN_MODEL_API_KEY"
-
-[[models]]
-name = "Gemma (보조)"
-base_url = "http://localhost:8000/v1"
-model = "gemma-model-name"
-api_key_env = "OPEN_MODEL_API_KEY"

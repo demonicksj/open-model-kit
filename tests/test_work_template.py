@@ -241,6 +241,16 @@ class WorkDocsTests(unittest.TestCase):
         self.assertLess(korean(prompt), 5)                             # 영어 문구
         self.assertNotRegex(prompt, r"(?i)ignore (all )?previous")
 
+    def test_docs_name_the_two_models_in_use(self):
+        guide = (KIT / "docs/user-guide.md").read_text(encoding="utf-8")
+        evals = (KIT / "docs/eval-guide.md").read_text(encoding="utf-8")
+        for s in ("| DeepSeek V4.1 Flash |", "| Qwen3.8-27B |"):
+            self.assertIn(s, guide)
+        for s in ("1214", "Flash-Next", "Gemma 4", "자체 라이선스"):
+            self.assertNotIn(s, guide)
+        self.assertIn("trial-deepseek", evals)
+        self.assertNotIn("trial-gemma", evals)
+
     def test_docs_cover_measuring_the_work_template(self):
         readme = (KIT / "README.md").read_text(encoding="utf-8")
         guide = (KIT / "docs/user-guide.md").read_text(encoding="utf-8")

@@ -104,11 +104,11 @@ class DoctorTests(TempDirTestCase):
             self.assertIn("models.toml", r.stdout)
             self.assertNotIn("Traceback", r.stderr)
 
-    def test_example_lists_three_models_and_bom_is_accepted(self):
+    def test_example_lists_two_models_and_bom_is_accepted(self):
         text = (KIT / "examples/models.example.toml").read_text(encoding="utf-8")
         path = self.root / "models.toml"
         path.write_text(text, encoding="utf-8-sig")
-        self.assertEqual(len(load_models(path)), 3)
+        self.assertEqual([m.name.split()[0] for m in load_models(path)], ["DeepSeek", "Qwen"])
 
     def test_unexpected_body_fails_without_traceback(self):
         for body in (b"<html>login</html>", b'{"choices": [{"message": null}]}', b"[]"):
